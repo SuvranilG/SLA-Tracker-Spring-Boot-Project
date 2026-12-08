@@ -101,23 +101,46 @@ public class TicketService
 
     // Get ticket by ID
 
+    // Get ticket by ID with role-based access
+
     public TicketResponse getTicketById(Long id) {
 
+        // Step 1: Get currently logged-in user
+        UserAccount currentUser = getCurrentUser();
+
+        // Step 2: Find ticket
         Ticket ticket = ticketRepository.findById(id)
-
                 .orElseThrow(() ->
-
                         new TicketNotFoundException(
-
                                 "Ticket not found with ID: " + id
-
                         )
-
                 );
 
-        return new TicketResponse(ticket);
+        // Step 3: Check employee ownership
+        if (currentUser.getRole() == Role.EMPLOYEE) {
 
+            if (ticket.getCreatedBy() == null ||
+                    !ticket.getCreatedBy().getId()
+                            .equals(currentUser.getId())) {
+
+                throw new TicketNotFoundException(
+                        "Ticket not found with ID: " + id
+                );
+            }
+
+        } else if (currentUser.getRole() != Role.AGENT &&
+                currentUser.getRole() != Role.MANAGER) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Access denied"
+            );
+        }
+
+        // Step 4: Return ticket response
+        return new TicketResponse(ticket);
     }
+
 
     // Filter and paginate tickets
 
@@ -172,17 +195,49 @@ public class TicketService
 
         );
 
-        Page<Ticket> ticketPage =
+//        Page<Ticket> ticketPage =
+//
+//                ticketRepository.searchTickets(
+//
+//                        status,
+//
+//                        priority,
+//
+//                        pageable
+//
+//                );
 
-                ticketRepository.searchTickets(
+        UserAccount currentUser = getCurrentUser();
 
-                        status,
+        Page<Ticket> ticketPage;
 
-                        priority,
+        if (currentUser.getRole() == Role.EMPLOYEE) {
 
-                        pageable
+            // Employees see only their own tickets
+            ticketPage = ticketRepository.searchEmployeeTickets(
+                    currentUser.getId(),
+                    status,
+                    priority,
+                    pageable
+            );
 
-                );
+        } else if (currentUser.getRole() == Role.AGENT ||
+                currentUser.getRole() == Role.MANAGER) {
+
+            // Agents and managers see all tickets
+            ticketPage = ticketRepository.searchTickets(
+                    status,
+                    priority,
+                    pageable
+            );
+
+        } else {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Access denied"
+            );
+        }
 
         List<TicketSummary> items = ticketPage.getContent()
 

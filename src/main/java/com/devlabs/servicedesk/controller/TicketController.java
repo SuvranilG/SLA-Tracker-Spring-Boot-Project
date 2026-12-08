@@ -5,10 +5,11 @@ import com.devlabs.servicedesk.dto.TicketResponse;
 import com.devlabs.servicedesk.dto.TicketPageResponse;
 import com.devlabs.servicedesk.dto.UpdateTicketStatusRequest;
 import com.devlabs.servicedesk.entity.Ticket;
+import com.devlabs.servicedesk.repository.TicketRepository;
 import com.devlabs.servicedesk.service.TicketService;
 
 import jakarta.validation.Valid;
-
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,9 +18,11 @@ import org.springframework.web.bind.annotation.*;
 public class TicketController {
 
     private final TicketService ticketService;
+    private final TicketRepository ticketRepository;
 
-    public TicketController(TicketService ticketService) {
+    public TicketController(TicketService ticketService, TicketRepository ticketRepository) {
         this.ticketService = ticketService;
+        this.ticketRepository = ticketRepository;
     }
 
     // Create ticket
@@ -42,7 +45,7 @@ public class TicketController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String priority,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size, Pageable pageable) {
 
         TicketPageResponse response = ticketService.getTickets(
                 status,
@@ -50,6 +53,9 @@ public class TicketController {
                 page,
                 size
         );
+
+//        ticketRepository.searchTickets(status,
+//                priority, pageable);
 
         return ResponseEntity.ok(response);
     }

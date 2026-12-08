@@ -25,5 +25,18 @@ public interface TicketRepository
             Pageable pageable
     );
 
+    @Query("""
+    SELECT t FROM Ticket t
+    WHERE t.createdBy.id = :userId
+    AND (:status IS NULL OR t.status = :status)
+    AND (:priority IS NULL OR t.priority = :priority)
+    """)
+    Page<Ticket> searchEmployeeTickets(
+            @Param("userId") Long userId,
+            @Param("status") String status,
+            @Param("priority") String priority,
+            Pageable pageable
+    );
+
     List<Ticket> findByCreatedById(Long userId);
 }
