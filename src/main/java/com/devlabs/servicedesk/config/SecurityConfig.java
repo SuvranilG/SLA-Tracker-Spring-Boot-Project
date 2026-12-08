@@ -42,26 +42,6 @@ public class SecurityConfig {
                 .formLogin(form -> form.disable())
 
                 .httpBasic(basic -> {})
-
-//                .authorizeHttpRequests(auth -> auth
-//
-//                        // Public authentication APIs
-//                        .requestMatchers(
-//                                "/api/auth/signup",
-//                                "/api/auth/login"
-//                        ).permitAll()
-//
-//                        // H2 Console
-//                        .requestMatchers("/h2-console/**")
-//                        .permitAll()
-//
-//                        // Ticket APIs require authentication
-//                        .requestMatchers("/api/tickets/**")
-//                        .authenticated()
-//
-//                        // Block all other requests
-//                        .anyRequest().denyAll()
-//                );
                 .authorizeHttpRequests(auth -> auth
 
                         // Public authentication APIs
@@ -72,6 +52,9 @@ public class SecurityConfig {
 
                         // H2 Console (development only)
                         .requestMatchers("/h2-console/**")
+                        .permitAll()
+
+                        .requestMatchers("/api/health")
                         .permitAll()
 
                         // Employee creates tickets
@@ -97,7 +80,7 @@ public class SecurityConfig {
                                 HttpMethod.PATCH,
                                 "/api/tickets/*/status"
                         ).hasAnyRole("AGENT", "MANAGER")
-                        
+
                         // All authenticated roles can request tickets
                         .requestMatchers(
                                 HttpMethod.GET,

@@ -85,4 +85,15 @@ public class TicketController {
         );
     }
 
+    @PatchMapping("/{id}/status")
+    public TicketResponse updateTicketStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateTicketStatusRequest request) {
+
+        return ticketService.updateTicketStatus(
+                id,
+                request.getStatus()
+        );
+    }
+
 }

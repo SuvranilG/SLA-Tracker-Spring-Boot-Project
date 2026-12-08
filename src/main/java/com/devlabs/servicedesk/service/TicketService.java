@@ -268,9 +268,10 @@ public class TicketService
 
         if (status != null &&
                 !Set.of("OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED").contains(status)) {
-
-            throw new IllegalArgumentException(
-                    "Invalid status. Allowed values are OPEN, IN_PROGRESS, RESOLVED"
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid status. Allowed values are OPEN, " +
+                            "IN_PROGRESS, RESOLVED, CLOSED"
             );
         }
     }
@@ -417,5 +418,69 @@ public class TicketService
         // Step 9: Return response
         return new TicketResponse(savedTicket);
     }
+
+    @Transactional
+    public TicketResponse updateTicketStatus(
+            Long ticketId,
+            String status) {
+
+        // Step 1: Get currently logged-in user
+        UserAccount currentUser = getCurrentUser();
+
+        // Step 2: Check role
+        if (currentUser.getRole() != Role.AGENT &&
+                currentUser.getRole() != Role.MANAGER) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You are not allowed to update ticket status"
+            );
+        }
+
+        // Step 3: Find ticket
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() ->
+                        new TicketNotFoundException(
+                                "Ticket not found with ID: " + ticketId
+                        )
+                );
+
+        // Step 4: Check agent ownership
+        if (currentUser.getRole() == Role.AGENT) {
+
+            if (ticket.getAssignedTo() == null ||
+                    !ticket.getAssignedTo().getId()
+                            .equals(currentUser.getId())) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "You can update only tickets assigned to you"
+                );
+            }
+        }
+
+        // Step 5: Validate status
+        if (status == null || status.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Status is required"
+            );
+        }
+
+        String normalizedStatus =
+                status.trim().toUpperCase(java.util.Locale.ROOT);
+
+        validateStatus(normalizedStatus);
+
+        // Step 6: Update status
+        ticket.setStatus(normalizedStatus);
+
+        // Step 7: Save changes
+        Ticket savedTicket = ticketRepository.saveAndFlush(ticket);
+
+        // Step 8: Return response
+        return new TicketResponse(savedTicket);
+    }
+
 
 } 
