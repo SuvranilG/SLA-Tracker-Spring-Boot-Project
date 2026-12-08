@@ -12,6 +12,8 @@ public class TicketResponse {
     private String priority;
     private String status;
     private LocalDateTime createdAt;
+    private Long assignedToId;
+    private String assignedToUsername;
 
     public TicketResponse() {
     }
@@ -24,6 +26,15 @@ public class TicketResponse {
         this.priority = ticket.getPriority();
         this.status = ticket.getStatus();
         this.createdAt = ticket.getCreatedAt();
+
+        if (ticket.getAssignedTo() != null) {
+
+            this.assignedToId =
+                    ticket.getAssignedTo().getId();
+
+            this.assignedToUsername =
+                    ticket.getAssignedTo().getUsername();
+        }
     }
 
     public Long getId() {

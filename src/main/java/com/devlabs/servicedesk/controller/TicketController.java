@@ -1,9 +1,6 @@
 package com.devlabs.servicedesk.controller;
 
-import com.devlabs.servicedesk.dto.CreateTicketRequest;
-import com.devlabs.servicedesk.dto.TicketResponse;
-import com.devlabs.servicedesk.dto.TicketPageResponse;
-import com.devlabs.servicedesk.dto.UpdateTicketStatusRequest;
+import com.devlabs.servicedesk.dto.*;
 import com.devlabs.servicedesk.entity.Ticket;
 import com.devlabs.servicedesk.repository.TicketRepository;
 import com.devlabs.servicedesk.service.TicketService;
@@ -68,6 +65,24 @@ public class TicketController {
         TicketResponse ticket = ticketService.getTicketById(id);
 
         return ResponseEntity.ok(ticket);
+    }
+
+    @PatchMapping("/{id}/claim")
+    public TicketResponse claimTicket(
+            @PathVariable Long id) {
+
+        return ticketService.claimTicket(id);
+    }
+
+    @PatchMapping("/{id}/assign")
+    public TicketResponse assignTicket(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignTicketRequest request) {
+
+        return ticketService.assignTicket(
+                id,
+                request.getAgentId()
+        );
     }
 
 }

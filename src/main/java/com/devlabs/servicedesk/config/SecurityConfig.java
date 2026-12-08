@@ -97,7 +97,7 @@ public class SecurityConfig {
                                 HttpMethod.PATCH,
                                 "/api/tickets/*/status"
                         ).hasAnyRole("AGENT", "MANAGER")
-
+                        
                         // All authenticated roles can request tickets
                         .requestMatchers(
                                 HttpMethod.GET,

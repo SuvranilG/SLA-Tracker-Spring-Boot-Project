@@ -10,8 +10,9 @@ public class TicketSummary {
     private String title;
     private String priority;
     private String status;
-    private Long assigneeId;
     private LocalDateTime dueAt;
+    private Long assignedToId;
+    private String assignedToUsername;
 
     public TicketSummary(Ticket ticket) {
         this.id = ticket.getId();
@@ -19,11 +20,20 @@ public class TicketSummary {
         this.priority = ticket.getPriority();
         this.status = ticket.getStatus();
 
-        this.assigneeId = ticket.getAssignee() != null
-                ? ticket.getAssignee().getId()
-                : null;
+//        this.assigneeId = ticket.getAssignedTo() != null
+//                ? ticket.getAssignedTo().getId()
+//                : null;
+//
+//        this.dueAt = null;
 
-        this.dueAt = null;
+        if (ticket.getAssignedTo() != null) {
+
+            this.assignedToId =
+                    ticket.getAssignedTo().getId();
+
+            this.assignedToUsername =
+                    ticket.getAssignedTo().getUsername();
+        }
     }
 
     public Long getId() {
@@ -42,11 +52,15 @@ public class TicketSummary {
         return status;
     }
 
-    public Long getAssigneeId() {
-        return assigneeId;
-    }
-
     public LocalDateTime getDueAt() {
         return dueAt;
+    }
+
+    public Long getAssignedToId() {
+        return assignedToId;
+    }
+
+    public String getAssignedToUsername() {
+        return assignedToUsername;
     }
 }

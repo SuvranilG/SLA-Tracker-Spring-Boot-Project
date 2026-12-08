@@ -24,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -311,6 +312,110 @@ public class TicketService
                                 "Authenticated user not found"
                         )
                 );
+    }
+
+    @Transactional
+    public TicketResponse claimTicket(Long ticketId) {
+
+        // Step 1: Get logged-in user
+        UserAccount currentUser = getCurrentUser();
+
+        // Step 2: Verify AGENT role
+        if (currentUser.getRole() != Role.AGENT) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only agents can claim tickets"
+            );
+        }
+
+        // Step 3: Find ticket
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() ->
+                        new TicketNotFoundException(
+                                "Ticket not found with ID: " + ticketId
+                        )
+                );
+
+        // Step 4: Check whether ticket is already assigned
+        if (ticket.getAssignedTo() != null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Ticket is already assigned to an agent"
+            );
+        }
+
+        // Step 5: Assign ticket to logged-in agent
+        ticket.setAssignedTo(currentUser);
+
+        // Step 6: Save changes
+        Ticket savedTicket = ticketRepository.saveAndFlush(ticket);
+
+        // Step 7: Return response
+        return new TicketResponse(savedTicket);
+    }
+
+    @Transactional
+    public TicketResponse assignTicket(
+            Long ticketId,
+            Long agentId) {
+
+        // Step 1: Get logged-in user
+        UserAccount currentUser = getCurrentUser();
+
+        // Step 2: Verify MANAGER role
+        if (currentUser.getRole() != Role.MANAGER) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only managers can assign tickets"
+            );
+        }
+
+        // Step 3: Find ticket
+        Ticket ticket = ticketRepository.findById(ticketId)
+                .orElseThrow(() ->
+                        new TicketNotFoundException(
+                                "Ticket not found with ID: " + ticketId
+                        )
+                );
+
+        // Step 4: Find agent
+        UserAccount agent = userAccountRepository.findById(agentId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Agent not found with ID: " + agentId
+                        )
+                );
+
+        // Step 5: Verify agent role
+        if (agent.getRole() != Role.AGENT) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Ticket can only be assigned to an agent"
+            );
+        }
+
+        // Step 6: Verify agent account is active
+        if (!agent.isEnabled()) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Cannot assign ticket to a disabled agent"
+            );
+        }
+
+        // Step 7: Assign ticket
+        ticket.setAssignedTo(agent);
+
+        // Step 8: Save ticket
+        Ticket savedTicket = ticketRepository.saveAndFlush(ticket);
+
+        // Step 9: Return response
+        return new TicketResponse(savedTicket);
     }
 
 } 

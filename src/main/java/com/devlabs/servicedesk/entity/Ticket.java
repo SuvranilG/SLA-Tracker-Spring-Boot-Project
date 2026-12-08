@@ -14,12 +14,15 @@ public class Ticket {
     @Column(nullable = false)
     private String title;
 
+    @Version
+    private Long version;
+
     @Column(nullable = false, length = 1000)
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "assignee_id")
-    private UserAccount assignee;
+//    @ManyToOne(fetch = FetchType.LAZY)
+//    @JoinColumn(name = "assignee_id")
+//    private UserAccount assignee;
 
     private String status = "OPEN";
 
@@ -89,13 +92,13 @@ public class Ticket {
         this.createdAt = createdAt;
     }
 
-    public UserAccount getAssignee() {
-        return assignee;
-    }
-
-    public void setAssignee(UserAccount assignee) {
-        this.assignee = assignee;
-    }
+//    public UserAccount getAssignee() {
+//        return assignee;
+//    }
+//
+//    public void setAssignee(UserAccount assignee) {
+//        this.assignee = assignee;
+//    }
 
     public UserAccount getCreatedBy() {
         return createdBy;
